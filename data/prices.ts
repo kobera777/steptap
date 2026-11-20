@@ -172,9 +172,9 @@ export type HallRate = {
 
 /** Формат: преподаватель + 1–2 ученика, до 3 человек в зале. */
 export const rentalIndividual: HallRate[] = [
-  { time: "Будни до 13:00", big: 600, medium: 600, small: 500 },
-  { time: "Будни после 13:00", big: 1000, medium: 1000, small: 800 },
-  { time: "Выходные, любое время", big: 1000, medium: 1000, small: 800 },
+  { time: "Будни до 13:00", big: 700, medium: 600, small: 500 },
+  { time: "Будни после 13:00", big: 1000, medium: 800, small: 600 },
+  { time: "Выходные, любое время", big: 1000, medium: 1000, small: 600 },
 ];
 
 export type GroupHallRate = {
@@ -189,6 +189,11 @@ export const rentalGroup: GroupHallRate[] = [
   { time: "Будни, дневное время", price: 1800, status: "По согласованию" },
   { time: "Будни, вечернее время", price: null, status: "Не предоставляется" },
   { time: "Выходные, любое время", price: 2200, status: "По согласованию" },
+];
+
+/** Аренда под мероприятия — только большой зал, цена за час. */
+export const rentalEvent: GroupHallRate[] = [
+  { time: "Большой зал", price: 4000, status: "По согласованию" },
 ];
 
 /* ==================================================

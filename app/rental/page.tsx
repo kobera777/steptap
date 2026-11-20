@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { HallVideo } from "@/components/rental/HallVideo";
 import { SignupLink } from "@/components/layout/SignupLink";
-import { halls, rentalGroup, rentalIndividual, rub } from "@/data/prices";
+import { halls, rentalEvent, rentalGroup, rentalIndividual, rub } from "@/data/prices";
 
 /* Оформление общее со страницей цен: те же таблицы, карточки и рамки.
    Второй файл с тем же содержимым пришлось бы править в двух местах. */
@@ -164,6 +164,25 @@ export default function RentalPage() {
           <ul className="pr-group-rates">
             {rentalGroup.map((rate) => (
               <li key={rate.time} className={rate.price === null ? "is-off" : undefined}>
+                <strong>{rate.time}</strong>
+                <span>{rate.price === null ? "—" : rub(rate.price)}</span>
+                <small>{rate.status}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Аренда под мероприятия */}
+        <div className="pr-rental-block" data-reveal>
+          <h3 className="pr-sub">Аренда под мероприятия</h3>
+          <p className="pr-sub-note">
+            Вечеринки, праздники и другие события. Только большой зал, время согласуем
+            при бронировании.
+          </p>
+
+          <ul className="pr-group-rates is-single">
+            {rentalEvent.map((rate) => (
+              <li key={rate.time}>
                 <strong>{rate.time}</strong>
                 <span>{rate.price === null ? "—" : rub(rate.price)}</span>
                 <small>{rate.status}</small>

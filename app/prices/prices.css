@@ -345,6 +345,11 @@
   gap: 14px;
 }
 
+/* Одна карточка (аренда под мероприятия) — ширина как у обычной, не на всю строку. */
+.pr-group-rates.is-single {
+  grid-template-columns: minmax(0, 360px);
+}
+
 .pr-group-rates li {
   padding: 22px;
   border-radius: var(--radius-card);
