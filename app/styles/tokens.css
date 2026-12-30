@@ -35,6 +35,14 @@
   --level-pro: #b8a1e3;
   --level-profi: #34343a;
 
+  /* Капсулы январских интенсивов — цвета с афиши (components/schedule). */
+  --intensive-blue: #1e60e0;
+  --intensive-orange: #e1570d;
+  --intensive-magenta: #aa137a;
+  --intensive-green: #0e9046;
+  --intensive-violet: #6b36ec;
+  --intensive-red: #d91a2b;
+
   /* Страница «Разбор песни» намеренно использует свою «бумажную» палитру
      (#f4eee5 / #171717) — см. app/song-analysis/song-analysis.css. */
 
