@@ -1,0 +1,31 @@
+/* Виджет MobiFitness. Префикс классов: .mf-
+   Внешний вид внутри виджета задаётся в панели MobiFitness. */
+
+.mf-widget-host {
+  min-height: 480px;
+}
+
+.mf-widget-host iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+.mf-widget-note {
+  margin: 18px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.mf-widget-note a {
+  color: var(--color-black);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mf-widget-note a:hover,
+.mf-widget-note a:focus-visible {
+  color: var(--color-pink-hover);
+}

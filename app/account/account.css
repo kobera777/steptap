@@ -1,0 +1,44 @@
+/* Страница «Личный кабинет». Префикс классов: .ac- */
+
+.ac-page {
+  min-height: 100vh;
+  background: var(--color-white);
+  color: var(--color-black);
+  overflow: clip; /* clip, не hidden: иначе не работает sticky-шапка */
+  font-family: var(--font-ui);
+}
+
+.ac-hero {
+  padding: 56px 6.5vw;
+  background: var(--color-cream);
+}
+
+.ac-hero h1 {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  font-weight: 600;
+}
+
+.ac-hero p {
+  max-width: 520px;
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.ac-widget {
+  padding: 30px 6.5vw 65px;
+}
+
+@media (max-width: 680px) {
+  .ac-hero {
+    padding: 40px 20px;
+  }
+
+  .ac-widget {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}

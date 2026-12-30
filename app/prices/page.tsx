@@ -11,6 +11,8 @@ import {
   singleLesson,
   firstLesson,
 } from "@/data/prices";
+import { MobifitnessWidget } from "@/components/mobifitness/MobifitnessWidget";
+import { onlineShopEnabled } from "@/data/mobifitness";
 import "./prices.css";
 import { Arrow } from "@/components/ui/Arrow";
 
@@ -137,6 +139,17 @@ export default function PricesPage() {
 
         <IndividualTable />
       </section>
+
+      {/* ОНЛАЙН-МАГАЗИН — включается в data/mobifitness.ts */}
+      {onlineShopEnabled && (
+        <section className="pr-block" id="shop">
+          <div className="pr-sectionhead">
+            <h2>КУПИТЬ ОНЛАЙН</h2>
+          </div>
+
+          <MobifitnessWidget type="shop" />
+        </section>
+      )}
 
       <SiteFooter />
     </main>

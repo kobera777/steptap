@@ -18,6 +18,7 @@ export const mainNav: NavItem[] = [
   { href: "/gallery", label: "ГАЛЕРЕЯ" },
   { href: "/rental", label: "АРЕНДА" },
   { href: "/contacts", label: "КОНТАКТЫ" },
+  { href: "/account", label: "ЛИЧНЫЙ КАБИНЕТ" },
 ];
 
 /** Пункт меню главной: может иметь вложенный список. */
@@ -34,6 +35,9 @@ export const homeNav: HomeNavItem[] = [
   { href: "/rental", label: "АРЕНДА" },
   { href: "/contacts", label: "КОНТАКТЫ" },
 ];
+
+/** Личный кабинет: иконка в шапке и отдельный пункт мобильного меню. */
+export const accountNav: NavItem = { href: "/account", label: "ЛИЧНЫЙ КАБИНЕТ" };
 
 /**
  * Юридические документы — ссылки в подвале на всех страницах и в sitemap.

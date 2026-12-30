@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { homeNav, type HomeNavItem } from "@/data/nav";
+import { accountNav, homeNav, type HomeNavItem } from "@/data/nav";
 import { siteName } from "@/data/site";
 import { NavDropdown } from "./NavDropdown";
 import { SignupLink } from "@/components/layout/SignupLink";
@@ -82,6 +82,18 @@ export function HomeHeader() {
         )}
       </nav>
 
+      <Link
+        className="header-account"
+        href={accountNav.href}
+        aria-label="Вход в личный кабинет"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+        </svg>
+        ВХОД
+      </Link>
+
       <SignupLink className="header-action">
         ЗАПИСАТЬСЯ{" "}
         <span>
@@ -109,6 +121,7 @@ export function HomeHeader() {
         {homeNav.map((item) => (
           <NavLink key={item.label} item={item} />
         ))}
+        <NavLink item={{ ...accountNav, label: "ВХОД · ЛИЧНЫЙ КАБИНЕТ" }} />
         <SignupLink className="mobile-nav-action">
           ЗАПИСАТЬСЯ <Arrow />
         </SignupLink>
