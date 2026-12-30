@@ -44,4 +44,4 @@ export const mobifitnessWidgets: Record<
  * Онлайн-магазин на странице «Цены». Абонементы, цены и способы оплаты
  * приходят из MobiFitness. false — временно спрятать блок с сайта.
  */
-export const onlineShopEnabled = true;
+export const onlineShopEnabled = false;
