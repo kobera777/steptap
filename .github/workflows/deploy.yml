@@ -1,0 +1,175 @@
+name: Публикация steptap.ru
+
+# Репозиторий публичный: на pull request этот файл НЕ запускается никогда.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "publish — опубликовать, rollback — вернуть предыдущую версию"
+        type: choice
+        options: [publish, rollback]
+        default: publish
+      commit:
+        description: "Для publish: полный номер коммита из main (пусто — последний)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# Публикации идут строго по одной, начатую не прерываем.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  # Проверка и сборка. Секретов здесь нет: чужой код из npm их не увидит.
+  build:
+    if: github.ref == 'refs/heads/main' && inputs.action != 'rollback'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Выбрать коммит
+        id: commit
+        env:
+          WANTED: ${{ inputs.commit || github.sha }}
+        run: |
+          [[ "$WANTED" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Нужен полный номер коммита (40 знаков)"; exit 1; }
+          git merge-base --is-ancestor "$WANTED" origin/main || { echo "::error::Этого коммита нет в main"; exit 1; }
+          git checkout --quiet --detach "$WANTED"
+          echo "sha=$WANTED" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+      # По этому файлу проверяем, какая версия на самом деле открыта на сайте.
+      - name: Номер версии
+        run: echo "$SHA" > public/version.txt
+        env:
+          SHA: ${{ steps.commit.outputs.sha }}
+
+      - run: npm run build
+
+      - name: Оставить только то, что нужно для работы
+        run: npm prune --omit=dev
+
+      - name: Пробный запуск
+        env:
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3002 &
+          server=$!
+          for i in $(seq 1 30); do
+            [ "$(curl -fsS -m 5 http://127.0.0.1:3002/version.txt 2>/dev/null)" = "$SHA" ] && break
+            sleep 1
+          done
+          for page in / /schedule /prices; do curl -fsS -m 10 -o /dev/null "http://127.0.0.1:3002$page"; done
+          kill "$server"
+
+      - name: Упаковать
+        run: tar --exclude=.next/cache -czf release.tar.gz .next node_modules public package.json next.config.ts
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://steptap.ru
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+
+      - name: Подготовить доступ к серверу
+        env: &ssh_env
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          SSH_HOST: ${{ secrets.DEPLOY_HOST }}
+          SSH_USER: ${{ secrets.DEPLOY_USER }}
+        run: &ssh_setup |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONFIG
+          Host production
+            HostName $SSH_HOST
+            User $SSH_USER
+            IdentityFile ~/.ssh/deploy
+            IdentitiesOnly yes
+            BatchMode yes
+            StrictHostKeyChecking yes
+            ConnectTimeout 20
+            ServerAliveInterval 15
+          CONFIG
+
+      # Сервер сам проверяет новую версию и при сбое возвращает прежнюю.
+      - name: Опубликовать
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+        run: ssh production "deploy $SHA" < release.tar.gz
+
+      - name: Проверить сайт снаружи
+        env:
+          SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          for i in $(seq 1 12); do
+            if [ "$(curl -fsS -m 10 "https://steptap.ru/version.txt?$i" 2>/dev/null)" = "$SHA" ] &&
+               curl -fsS -m 15 -o /dev/null https://steptap.ru/ &&
+               curl -fsS -m 15 -o /dev/null https://steptap.ru/schedule; then
+              echo "steptap.ru отвечает, версия $SHA"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::steptap.ru не отвечает как надо — возвращаю прежнюю версию"
+          ssh production "rollback $SHA"
+          exit 1
+
+      - name: Убрать ключ
+        if: always()
+        run: rm -rf ~/.ssh
+
+  rollback:
+    if: github.ref == 'refs/heads/main' && inputs.action == 'rollback'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://steptap.ru
+    steps:
+      - name: Подготовить доступ к серверу
+        env: *ssh_env
+        run: *ssh_setup
+
+      - name: Вернуть предыдущую версию
+        run: ssh production rollback
+
+      - name: Убрать ключ
+        if: always()
+        run: rm -rf ~/.ssh

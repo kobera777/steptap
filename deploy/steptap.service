@@ -1,0 +1,15 @@
+# Служба сайта. Лежит в /etc/systemd/user/, работает от пользователя steptap (не root).
+[Unit]
+Description=steptap.ru
+ConditionUser=steptap
+
+[Service]
+WorkingDirectory=/srv/steptap/current
+Environment=NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3001
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

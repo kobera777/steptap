@@ -1,0 +1,133 @@
+#!/bin/bash
+# Единственное, что умеет ключ GitHub на сервере (forced command в authorized_keys).
+# Команды: deploy <sha> (архив — через stdin), rollback [<sha>], status.
+# Установлен в /usr/local/bin/steptap-deploy, владелец root: сам себя изменить не может.
+set -euo pipefail
+umask 022
+
+BASE=${STEPTAP_BASE:-/srv/steptap}
+SITE=${STEPTAP_SITE:-https://steptap.ru}
+PORT=3001
+TRIAL_PORT=3002
+KEEP=4
+TRIES=${STEPTAP_TRIES:-30}
+export XDG_RUNTIME_DIR="/run/user/$(id -u)" NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
+
+# Обрыв связи с GitHub не должен остановить переключение на полпути.
+trap '' HUP PIPE
+
+log() {
+  printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$BASE/logs/deploy.log"
+  printf '%s\n' "$*" 2>/dev/null || true
+}
+die() { log "ОШИБКА: $*"; exit 1; }
+sha_of() { cat "$1/public/version.txt" 2>/dev/null || true; }
+
+# Отвечает ли адрес $1 версией $2 (и открываются ли основные страницы).
+healthy() {
+  local url=$1 sha=$2 page i
+  [ -n "$sha" ] || return 1
+  for ((i = 0; i < TRIES; i++)); do
+    if [ "$(curl -fsS -m 5 "$url/version.txt" 2>/dev/null)" = "$sha" ]; then
+      for page in / /schedule /prices; do
+        curl -fsS -m 15 -o /dev/null "$url$page" 2>/dev/null || return 1
+      done
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+point() { # point <ссылка> <папка>
+  ln -sfn "$2" "$BASE/$1.new"
+  mv -T "$BASE/$1.new" "$BASE/$1"
+}
+
+activate() { # переключить сайт на папку $1 и убедиться, что он работает
+  point current "$1"
+  systemctl --user reset-failed steptap.service 2>/dev/null || true
+  systemctl --user restart steptap.service || return 1
+  healthy "http://127.0.0.1:$PORT" "$(sha_of "$1")" && healthy "$SITE" "$(sha_of "$1")"
+}
+
+deploy() {
+  local sha=$1 incoming release old trial ok dir
+  [ "$(df -Pm "$BASE" | awk 'NR==2{print $4}')" -ge 2000 ] || die "на диске меньше 2 ГБ"
+
+  find "$BASE/releases" -maxdepth 1 -name '.incoming.*' -exec rm -rf {} +
+  incoming=$(mktemp -d "$BASE/releases/.incoming.XXXXXX")
+  chmod 755 "$incoming"
+  tar -xzf - -C "$incoming" --no-same-owner || { rm -rf "$incoming"; die "архив не распаковался"; }
+  [ -s "$incoming/.next/BUILD_ID" ] && [ "$(sha_of "$incoming")" = "$sha" ] ||
+    { rm -rf "$incoming"; die "в архиве не та версия"; }
+
+  release="$BASE/releases/$(date +%Y%m%d-%H%M%S)-${sha:0:7}"
+  mv -T "$incoming" "$release"
+
+  # Сначала запускаем новую версию рядом, сайт в это время работает на прежней.
+  (cd "$release" && exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$TRIAL_PORT") \
+    > "$BASE/logs/trial.log" 2>&1 < /dev/null 9>&- &
+  trial=$!
+  ok=0
+  healthy "http://127.0.0.1:$TRIAL_PORT" "$sha" && ok=1
+  kill "$trial" 2>/dev/null || true
+  wait "$trial" 2>/dev/null || true
+  [ "$ok" = 1 ] || { rm -rf "$release"; die "новая версия не запустилась, сайт не тронут"; }
+
+  old=$(readlink -f "$BASE/current")
+  log "переключаю $(basename "$old") -> $(basename "$release")"
+  if ! activate "$release"; then
+    log "новая версия не отвечает, возвращаю $(basename "$old")"
+    activate "$old" || die "прежняя версия тоже не отвечает — нужен человек"
+    rm -rf "$release"
+    die "публикация отменена, работает прежняя версия"
+  fi
+  point previous "$old"
+
+  # Храним несколько последних версий; текущую и предыдущую не удаляем.
+  { ls -1 "$BASE/releases" | sort -r | tail -n +$((KEEP + 1)); } | while read -r dir; do
+    dir="$BASE/releases/$dir"
+    [ "$dir" = "$release" ] || [ "$dir" = "$old" ] || rm -rf "$dir"
+  done
+  log "готово: $sha"
+}
+
+rollback() { # с аргументом — только если сейчас открыта именно эта версия
+  local current previous
+  current=$(readlink -f "$BASE/current")
+  if [ -n "${1:-}" ] && [ "$(sha_of "$current")" != "$1" ]; then
+    log "откат не нужен: работает $(basename "$current")"
+    return 0
+  fi
+  [ -L "$BASE/previous" ] || die "предыдущей версии нет"
+  previous=$(readlink -f "$BASE/previous")
+  [ -d "$previous" ] && [ "$previous" != "$current" ] || die "предыдущей версии нет"
+  log "откат $(basename "$current") -> $(basename "$previous")"
+  if ! activate "$previous"; then
+    activate "$current" || die "обе версии не отвечают — нужен человек"
+    die "откат не удался, работает прежняя версия"
+  fi
+  point previous "$current"
+  log "готово: $(sha_of "$previous")"
+}
+
+read -r action sha extra <<< "${SSH_ORIGINAL_COMMAND:-status}" || true
+[ -z "${extra:-}" ] || die "лишние аргументы"
+[ -z "${sha:-}" ] || [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || die "неверный номер коммита"
+
+if [ "$action" != status ]; then
+  exec 9> "$BASE/logs/lock"
+  flock -n 9 || die "другая публикация ещё идёт"
+fi
+
+case "$action" in
+  deploy) [ -n "${sha:-}" ] || die "нужен номер коммита"; deploy "$sha" ;;
+  rollback) rollback "${sha:-}" ;;
+  status)
+    echo "сейчас: $(basename "$(readlink -f "$BASE/current")")"
+    echo "предыдущая: $(basename "$(readlink -f "$BASE/previous")")"
+    ls -1 "$BASE/releases"
+    ;;
+  *) die "неизвестная команда" ;;
+esac
