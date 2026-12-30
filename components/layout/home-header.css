@@ -363,3 +363,84 @@
 .mobile-nav a.is-active {
   color: var(--color-pink);
 }
+
+/* Кнопка «Вход» в личный кабинет — рядом с «Записаться». */
+.header-account {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--radius-pill);
+  color: var(--color-white);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: var(--tracking-ui);
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.header-account svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.header-account:hover,
+.header-account:focus-visible {
+  border-color: var(--color-pink);
+  color: var(--color-pink);
+}
+
+/* Кнопка занимает место в строке — сближаем пункты меню. */
+@media (min-width: 1025px) and (max-width: 1400px) {
+  .main-nav {
+    gap: 14px;
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1260px) {
+  .site-header {
+    gap: 14px;
+  }
+
+  .main-nav {
+    gap: 10px;
+  }
+
+  .header-account {
+    padding: 0 11px;
+    font-size: 10px;
+  }
+
+  .header-account svg {
+    display: none;
+  }
+}
+
+/* Планшет: меню уже в «бургере», обе кнопки прижаты вправо. */
+@media (min-width: 681px) and (max-width: 1024px) {
+  .header-account {
+    margin-left: auto;
+  }
+
+  .header-action {
+    margin-left: 0;
+  }
+}
+
+/* Телефон: места нет — «Вход» в мобильном меню. */
+@media (max-width: 680px) {
+  .header-account {
+    display: none;
+  }
+}

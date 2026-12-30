@@ -1,0 +1,128 @@
+/* Виджет MobiFitness. Префикс классов: .mf-
+   Внешний вид внутри виджета задаётся в панели MobiFitness. */
+
+/* Место под виджет занято заранее — страница не прыгает, когда он появляется. */
+.mf-widget {
+  --mf-height: 690px;
+}
+
+.mf-widget-schedule {
+  --mf-height: 1000px;
+}
+
+.mf-widget-stage {
+  position: relative;
+  min-height: var(--mf-height);
+}
+
+/* Пока грузится: три точки и подпись поверх пустого места. */
+.mf-widget-status {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 150px 20px 0;
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.is-ready .mf-widget-status {
+  display: none;
+}
+
+.mf-widget-status p {
+  margin: 0;
+}
+
+.mf-widget-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.mf-widget-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-pink);
+  animation: mf-pulse 1.2s ease-in-out infinite;
+}
+
+.mf-widget-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.mf-widget-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes mf-pulse {
+  0%,
+  70%,
+  100% {
+    opacity: 0.25;
+  }
+
+  35% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mf-widget-dots i {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+.mf-widget-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 10px 24px;
+  border-radius: var(--radius-pill);
+  background: var(--color-black);
+  color: var(--color-white);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.mf-widget-open:hover,
+.mf-widget-open:focus-visible {
+  background: var(--color-pink-hover);
+}
+
+.mf-widget-host iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+.mf-widget-note {
+  margin: 18px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Пока идёт загрузка, хватает подсказки выше; место под строку сохраняем. */
+.mf-widget:not(.is-ready) .mf-widget-note {
+  visibility: hidden;
+}
+
+.mf-widget-note a {
+  color: var(--color-black);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mf-widget-note a:hover,
+.mf-widget-note a:focus-visible {
+  color: var(--color-pink-hover);
+}

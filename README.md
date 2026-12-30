@@ -1,12 +1,12 @@
 # STEP TAP — sitio web
 
-Sitio de la escuela de baile STEP TAP. Next.js 16 (App Router), React 19, TypeScript, CSS plano. Publicado en <https://steptap.ru> (servidor propio); en Vercel queda una copia: <https://steptap.vercel.app>.
+Sitio de la escuela de baile STEP TAP. Next.js 16 (App Router), React 19, TypeScript, CSS plano. Publicado en <https://steptap.ru> (servidor propio).
 
 ## Comandos
 
 ```bash
 npm run dev        # servidor local en http://localhost:3000
-npm run build      # compila para producción (lo que hace Vercel)
+npm run build      # compila para producción (lo que hace GitHub Actions)
 npm run lint       # revisa el código
 npm run typecheck  # revisa tipos de TypeScript
 npm run format     # formatea el código con Prettier
@@ -58,8 +58,13 @@ Las diferencias se pintan en rojo en `shots/diff/*.png` (el resto de la página 
 
 ## Publicar
 
-Después de fusionar en `main`, desplegar a producción con:
+Al fusionar en `main`, GitHub Actions publica solo en <https://steptap.ru> (`.github/workflows/deploy.yml`): pasa lint, typecheck y build, prueba la versión nueva junto a la actual y cambia solo si responde. Si algo falla, sigue o vuelve la versión anterior.
 
-```bash
-vercel --prod --yes
-```
+**Volver atrás** desde GitHub: Actions → «Публикация steptap.ru» → Run workflow (rama `main`):
+
+- `rollback`: vuelve en segundos a la versión que había antes.
+- `publish` con el número completo de un commit de `main`: publica esa versión (a partir de la que añadió `deploy/`).
+
+Volver atrás no cambia `main`: la siguiente fusión publicará otra vez lo que haya allí. Para quitar un cambio del todo, usa «Revert» en su pull request.
+
+En el servidor, la web corre como usuario `steptap` (sin root) en `/srv/steptap`; la clave de GitHub solo puede ejecutar `deploy/steptap-deploy`. Los archivos de `deploy/` no se actualizan solos en el servidor: si cambian, hay que copiarlos como root (`deploy/setup-server.sh` explica dónde va cada uno).

@@ -870,3 +870,16 @@
     font-size: var(--fs-title-mobile);
   }
 }
+
+/* Живое расписание из MobiFitness. */
+
+.schedule-widget-section {
+  padding-top: 30px;
+}
+
+@media (max-width: 680px) {
+  .schedule-widget-section {
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
