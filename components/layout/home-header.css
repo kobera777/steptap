@@ -402,13 +402,13 @@
 }
 
 /* Кнопка занимает место в строке — сближаем пункты меню. */
-@media (min-width: 1025px) and (max-width: 1320px) {
+@media (min-width: 1025px) and (max-width: 1400px) {
   .main-nav {
     gap: 14px;
   }
 }
 
-@media (min-width: 1025px) and (max-width: 1200px) {
+@media (min-width: 1025px) and (max-width: 1260px) {
   .site-header {
     gap: 14px;
   }
