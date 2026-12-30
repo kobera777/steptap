@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MobifitnessWidget } from "@/components/mobifitness/MobifitnessWidget";
+import { IntensivesBanner } from "@/components/schedule/IntensivesBanner";
+import { ScheduleGuide } from "@/components/schedule/ScheduleGuide";
+import { showIntensives } from "@/data/intensives";
 import "./schedule.css";
 
 export const metadata: Metadata = {
@@ -28,9 +31,13 @@ export default function Page() {
         </div>
       </section>
 
+      {showIntensives && <IntensivesBanner />}
+
       <section className="schedule-calendar-section schedule-widget-section">
         <MobifitnessWidget type="schedule" />
       </section>
+
+      <ScheduleGuide />
 
       <SiteFooter />
     </main>

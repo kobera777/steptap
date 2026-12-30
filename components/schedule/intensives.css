@@ -1,0 +1,259 @@
+/* Январские интенсивы над расписанием. Префикс: .int-
+   Размеры сцены — доли афиши (1080 × 440): фигуры на картинке должны
+   попадать ровно в свои капсулы. */
+
+.int-section {
+  padding: 56px 6.5vw 60px;
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.int-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.int-kicker {
+  margin: 0 0 10px;
+  color: var(--color-pink);
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: var(--tracking-ui);
+}
+
+.int-head h2 {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  font-weight: 600;
+}
+
+.int-head h2 span {
+  display: block;
+}
+
+.int-decor {
+  width: 46%;
+  max-width: 560px;
+  height: auto;
+}
+
+.int-stage {
+  position: relative;
+  aspect-ratio: 1080 / 440;
+  margin-top: 10px;
+  container-type: inline-size;
+}
+
+.int-days {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.int-day {
+  position: absolute;
+  top: 13.86%;
+  width: 12.6%;
+  height: 82.73%;
+}
+
+/* Шаг колонок на афише — 146 из 1080, первая начинается с 34. */
+.int-day:nth-child(1) {
+  left: 3.15%;
+}
+.int-day:nth-child(2) {
+  left: 16.67%;
+}
+.int-day:nth-child(3) {
+  left: 30.19%;
+}
+.int-day:nth-child(4) {
+  left: 43.7%;
+}
+.int-day:nth-child(5) {
+  left: 57.22%;
+}
+.int-day:nth-child(6) {
+  left: 70.74%;
+}
+.int-day:nth-child(7) {
+  left: 84.26%;
+}
+
+/* Розовое кольцо: с этого дня идут персональные занятия (см. подпись). */
+.int-day:first-child::before {
+  content: "";
+  position: absolute;
+  inset: -1.02cqw;
+  border: 0.5cqw solid var(--color-pink);
+  border-radius: var(--radius-pill);
+}
+
+.int-blue {
+  --int-color: var(--intensive-blue);
+}
+.int-orange {
+  --int-color: var(--intensive-orange);
+}
+.int-magenta {
+  --int-color: var(--intensive-magenta);
+}
+.int-graphite {
+  --int-color: var(--color-graphite);
+}
+.int-green {
+  --int-color: var(--intensive-green);
+}
+.int-violet {
+  --int-color: var(--intensive-violet);
+}
+.int-red {
+  --int-color: var(--intensive-red);
+}
+
+.int-pill {
+  position: absolute;
+  inset: 0;
+  padding-bottom: 1.9cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  border-radius: var(--radius-pill);
+  background: var(--int-color);
+  color: var(--color-white);
+  font-size: 2.2cqw;
+  line-height: 1.15;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.int-pill strong {
+  font-size: 5.4cqw;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: var(--tracking-display);
+}
+
+.int-name {
+  font-weight: 600;
+}
+
+.int-pill.is-free {
+  padding-bottom: 7cqw;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+a.int-pill:focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+.int-people {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.int-foot {
+  margin-top: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  flex-wrap: wrap;
+}
+
+.int-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 44px;
+}
+
+.int-legend li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+
+.int-legend i {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 4px solid var(--color-pink);
+  border-radius: 50%;
+}
+
+.int-mark-dot {
+  background: var(--color-pink);
+}
+
+.int-button {
+  min-height: var(--btn-min-height);
+  padding: 0 var(--btn-pad-x);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-pink);
+  color: var(--color-black);
+  font-size: var(--btn-font-size);
+  font-weight: 600;
+  letter-spacing: var(--tracking-ui);
+  transition: background 0.2s ease;
+}
+
+.int-button:hover,
+.int-button:focus-visible {
+  background: var(--color-pink-hover);
+}
+
+/* Телефон: капсулы не ужимаем — неделя листается вбок. */
+@media (max-width: 760px) {
+  .int-section {
+    padding: 42px 0 44px;
+  }
+
+  .int-head,
+  .int-foot {
+    padding: 0 22px;
+  }
+
+  .int-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .int-decor {
+    width: 100%;
+  }
+
+  .int-scroll {
+    padding: 0 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .int-stage {
+    width: 780px;
+  }
+
+  .int-button {
+    width: 100%;
+  }
+}
