@@ -185,6 +185,56 @@
   inset: 75px;
 }
 
+/* Портрет преподавателя справа, к тексту растворяется в цвете карточки. */
+
+.directions-page .other-card.has-teacher {
+  min-height: 400px;
+}
+
+.directions-page .other-card-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 60%;
+}
+
+.directions-page .other-card-photo img {
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.directions-page .other-card-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 -1px;
+  background: linear-gradient(
+    to right,
+    var(--color-pink),
+    rgba(var(--color-pink-rgb), 0.55) 18%,
+    rgba(var(--color-pink-rgb), 0) 45%
+  );
+}
+
+.directions-page .has-teacher .other-card-top {
+  position: relative;
+  z-index: 2;
+}
+
+.directions-page .has-teacher .other-card-title {
+  max-width: 46%;
+}
+
+.directions-page .other-card-title .other-card-teacher {
+  margin: 20px 0 0;
+}
+
+.directions-page .other-card-teacher strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-ui);
+}
+
 .directions-page .latina-circle {
   position: absolute;
   right: 90px;
@@ -256,6 +306,35 @@
 
   .directions-page .other-card-title h3 {
     font-size: clamp(24px, 8vw, 40px);
+  }
+
+  /* На телефоне портрет сверху, текст под ним. */
+  .directions-page .other-card.has-teacher {
+    gap: 270px;
+  }
+
+  .directions-page .other-card-photo {
+    inset: 0 0 auto;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .directions-page .other-card-photo::after {
+    inset: 0 0 -1px;
+    background: linear-gradient(
+      to top,
+      var(--color-pink),
+      rgba(var(--color-pink-rgb), 0.6) 14%,
+      rgba(var(--color-pink-rgb), 0) 40%
+    );
+  }
+
+  .directions-page .has-teacher .other-card-title {
+    max-width: none;
+  }
+
+  .directions-page .has-teacher .other-card-top {
+    color: var(--color-white);
   }
 
   .directions-page .other-card-shape,

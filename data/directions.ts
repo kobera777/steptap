@@ -21,6 +21,8 @@ export type DanceStyle = {
   description: string;
   /** Фото — только у бачаты; у дэнсхолла и латины своё оформление. */
   photo?: StylePhoto;
+  /** Преподаватель с портретом — на карточках «Других направлений». */
+  teacher?: { name: string; photo: StylePhoto };
   /** Карточка на странице «Направления»: подпись и крупное слово. */
   card: {
     variant: "card-large" | "card-pink" | "card-dark" | "card-outline";
@@ -123,6 +125,13 @@ export const danceStyles: DanceStyle[] = [
     tags: ["ЭНЕРГИЯ", "РИТМ", "СВОБОДА"],
     description:
       "Динамичный танец с характером: ритм, работа тела и энергия движения. Расскажем о формате занятий и ближайшем наборе.",
+    teacher: {
+      name: "ЛИЗА",
+      photo: {
+        src: "/directions/dancehall-liza.webp",
+        alt: "Лиза — преподаватель дэнсхолла в STEP TAP",
+      },
+    },
     card: { variant: "card-dark", number: "05", kicker: "", title: "ДЭНСХОЛЛ" },
   },
   {
