@@ -56,6 +56,8 @@ jobs:
 
       - run: npm ci
       - run: npm run lint
+      # В чистой копии нет типов, которые Next создаёт сам (LayoutProps и др.).
+      - run: npx next typegen
       - run: npm run typecheck
 
       # По этому файлу проверяем, какая версия на самом деле открыта на сайте.
