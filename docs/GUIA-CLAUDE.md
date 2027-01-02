@@ -21,6 +21,16 @@ Lo que hay que saber para continuar este proyecto desde cualquier ordenador. El 
 
 **Volver atrás:** Actions → «Публикация steptap.ru» → Run workflow (rama `main`) → `rollback`.
 
+## Varias personas a la vez
+
+Trabajan en este proyecto al menos dos personas, cada una con su ordenador y su Claude. Los Claude **no comparten conversación ni memoria**: lo que ambos deben saber se escribe en este archivo.
+
+- Al empezar cada tarea: `git fetch`, `gh pr list` y los últimos commits de `main`, para ver qué ha hecho la otra persona.
+- Cada cambio, en su propia rama y pull request. Nunca escribir directamente en `main` ni usar `--force`.
+- Si el pull request tiene conflictos, unir `main` en la rama sin perder lo de la otra persona. Ante la duda, preguntar.
+- Si cambia una decisión, el diseño de MobiFitness o algo pendiente, actualizar esta guía en el mismo pull request.
+- El panel de MobiFitness no avisa de cambios simultáneos: recargar la página justo antes de editar.
+
 ## Qué se cambia dónde
 
 La tabla completa está en el README. Lo más pedido:
@@ -50,12 +60,25 @@ Es el sistema de la escuela. La web incrusta sus widgets: horario (`/schedule`) 
 - El color de cada tarjeta depende del color del tipo de clase en MobiFitness. Si se cambia allí, la tarjeta sale beige hasta ajustar el CSS.
 - Ocultas a propósito con CSS: las plazas libres («Свободно мест») y la clase de las 22:00 «5.0 Профи» (actividad `307141`). Siguen existiendo en MobiFitness y en la app.
 
+**Noticias y avisos en la app de clientes:** «Aplicación móvil» en el panel.
+
+- Noticias: `/cp/news`. Notificaciones push: `/cp/notification`.
+- Una noticia tiene la casilla de enviar notificación a los clientes. Un push llega a todos los móviles y **no se puede retirar**: antes de publicar, enseña el texto final, la foto, la fecha y a quién llega, y espera el «sí».
+
+**Clientes:** se pueden consultar y editar en el panel cuando lo pidan. Enseña qué vas a cambiar y confirma antes de guardar. No hagas cambios masivos ni borres sin confirmación. Los datos de clientes **nunca** se copian al repositorio, que es público, ni a servicios externos.
+
 **Trampas:**
 
 - Los widgets solo se ven por **https**. En `http://localhost` salen en blanco y aparece el aviso de demora; no es un error. Para probarlos en local hace falta un proxy https.
 - MobiFitness a veces tarda 15 segundos o más. Por eso `MobifitnessWidget.tsx` muestra «Загружаем…» y un botón a los 10 segundos.
 - Muchas pruebas seguidas activan su límite («слишком частых запросов»). Prueba con calma.
 - `useBackGuard.ts` arregla el botón «Atrás», que el widget de la cuenta bloqueaba. No lo quites.
+
+## ВКонтакте y otras redes
+
+- Abre <https://vk.com> en el navegador y pide a la persona que inicie sesión ella misma.
+- Prepara el texto y la imagen, enséñalos y publica solo con un «sí» para esa publicación concreta.
+- No envíes mensajes a personas ni cambies la configuración del grupo sin que lo pidan.
 
 ## Decisiones tomadas
 
