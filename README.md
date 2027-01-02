@@ -2,6 +2,8 @@
 
 Sitio de la escuela de baile STEP TAP. Next.js 16 (App Router), React 19, TypeScript, CSS plano. Publicado en <https://steptap.ru> (servidor propio).
 
+> ¿Vas a continuar el proyecto con Claude en otro ordenador? Lee [docs/GUIA-CLAUDE.md](docs/GUIA-CLAUDE.md).
+
 ## Comandos
 
 ```bash
